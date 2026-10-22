@@ -13,7 +13,7 @@ cask "ace-link" do
   end
 
   depends_on :macos
-  depends_on cask: "docker"
+  depends_on cask: "docker-desktop"
 
   app "Ace Link.app"
 
