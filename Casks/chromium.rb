@@ -15,7 +15,10 @@ cask "chromium" do
   app "chrome-mac/Chromium.app"
   # Embed the tap asset before entering the sandbox. Installed cask copies do not
   # live beside Resources, and the step runner must only read staged files.
-  icon = ((cask.tap || Tap.fetch("zubb/tap")).path/"Resources/google-chrome-for-testing.icns").binread
+  # Read `@cask` directly: Homebrew's cask loader has a local `cask` variable that
+  # leaks into the cask file's eval scope and shadows the DSL's `cask` reader, and
+  # brew style rejects both `self.cask` and `cask()`.
+  icon = ((@cask.tap || Tap.fetch("zubb/tap")).path/"Resources/google-chrome-for-testing.icns").binread
   generated_script "stage-custom-icon.sh", content: <<~SH
     #!/bin/sh
     set -eu

@@ -36,12 +36,16 @@ cask "fishing-chrome" do
   SH
   # The installer script runs before the app artifact. Prepare its icon before
   # Finder can cache the installed bundle, without reading tap files at runtime.
+  # Read `@cask` directly: Homebrew's cask loader has a local `cask` variable that
+  # leaks into the cask file's eval scope and shadows the DSL's `cask` reader, and
+  # brew style rejects both `self.cask` and `cask()`.
+  icon = ((@cask.tap || Tap.fetch("zubb/tap")).path/"Resources/fishing-chrome.icns").binread
   generated_script "prepare-icon.sh", content: <<~SH
     #!/bin/sh
     set -eu
     staged_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
     /usr/bin/base64 -D > "$staged_dir/Fishing Chrome.app/Contents/Resources/fishing-chrome.icns" <<'ICON'
-    #{[((cask.tap || Tap.fetch("zubb/tap")).path/"Resources/fishing-chrome.icns").binread].pack("m0")}
+    #{[icon].pack("m0")}
     ICON
   SH
   installer script: { executable: "prepare-icon.sh" }
